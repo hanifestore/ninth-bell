@@ -1,4 +1,7 @@
-// The Ninth Bell — hand-in program (Node 22, standard library only).
+// The Ninth Bell — every card you ring in rising pitch feeds the peal
+// chain: 288 chime-card forms (48 cards × upgrades × pitch attunements),
+// 14 drowned keepers, 12 bell charms, 9 flooded floors, 3 endings.
+// Hand-in program (Node 22, standard library only).
 //
 // The game itself is the static site under game/ (index.html plus ES modules,
 // no build step, no network). This program is how it is handed in: it copies

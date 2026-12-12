@@ -1,4 +1,4 @@
-# The Ninth Bell — 36 chime-cards, 14 drowned keepers, 9 flooded floors, peal-chain combat
+# The Ninth Bell — every card you ring in rising pitch feeds the peal chain: 288 chime-card forms, 14 drowned keepers, 12 bell charms, 9 flooded floors, 3 endings
 
 [![make.fun](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
 [![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/hanifestore/ninth-bell/rank.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
@@ -8,7 +8,10 @@ Eight bells hang silent under the flood. The ninth still rings itself. You are
 the last ringer, descending a drowned bell tower with a deck of chime-cards:
 every card rings **low, mid or high**, and playing them in rising pitch builds
 a **peal chain** — each link adds resonance to your strikes and braces, and
-dropping a pitch breaks the peal. Read the drowned keepers' telegraphed
+dropping a pitch breaks the peal. The 48 chime-cards each come in an upgraded
+printing and can be **attuned** to either other pitch (ringing from there, at
++2 damage or block) — 288 distinct forms to draft, buy and re-tune. Read the
+drowned keepers' telegraphed
 intents, spend 3 energy a turn against what is actually coming, choose your
 rooms down nine branching floors while the floodline rises, and silence the
 First Ringer — or ring the ninth bell once and leave.
@@ -26,8 +29,9 @@ First Ringer — or ring the ninth bell once and leave.
 - Three endings: silence the First Ringer, ring the ninth bell and leave,
   or drown and join the keepers.
 
-36 chime-cards · 14 drowned keepers · 9-floor branching tower · 12 bell
-charms · 6 flooded events · 3 endings. Bell sounds are synthesized with
+288 chime-card forms (48 cards × upgrades × pitch attunements) · 14 drowned
+keepers · 9-floor branching tower · 12 bell charms · 6 flooded events · 3
+endings. Bell sounds are synthesized with
 WebAudio partials, so a peal chain is literally heard rising.
 
 ## Run it

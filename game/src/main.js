@@ -4,7 +4,7 @@
 // nine branching floors, and silence the First Ringer — or ring the ninth
 // bell and leave. Keyboard and mouse, offline, no network.
 
-import { CARDS, REWARD_POOL, cardDef, pitchCounts } from './chime-cards.js';
+import { CARDS, REWARD_POOL, attunementsFor, cardDef, pitchCounts } from './chime-cards.js';
 import { encounterFor, intentIcon, intentLabel } from './drowned-keepers.js';
 import { CHARMS, CHARM_BY_ID, unownedCharms } from './bell-charms.js';
 import { EVENTS } from './flooded-events.js';
@@ -70,7 +70,8 @@ function titleHtml() {
     <div class="pre">A roguelike deckbuilder in a drowned bell tower</div>
     <h1>THE NINTH BELL</h1>
     <p class="tag">Eight bells hang silent under the flood. The ninth still rings itself.
-      Descend nine floors with a deck of chime-cards, keep the peal rising, and silence
+      Descend nine floors with a deck of chime-cards — 48 cards, 288 forms once upgrades
+      and pitch attunements are counted — keep the peal rising, and silence
       the First Ringer — or ring the ninth bell once and leave.</p>
     <div class="how">
       <div class="panel"><b>♩ Play in rising pitch</b>Low → mid → high extends your
@@ -373,6 +374,15 @@ function finishCombat() {
   render();
 }
 
+// Drafted and bought cards sometimes come already attuned to another pitch
+// (30%): the tower re-tunes its bells, and a card that rings high where the
+// foundry cast it low can save a peal chain.
+function maybeAttuned(card) {
+  if (run.rng() >= 0.3) return { id: card.id, up: false };
+  const options = attunementsFor(card);
+  return { id: card.id, up: false, attune: options[Math.floor(run.rng() * options.length)] };
+}
+
 function drawRewardCards(count, rarity = null) {
   const pool = REWARD_POOL.filter((c) => !rarity || c.rarity === rarity);
   const picks = [];
@@ -381,9 +391,20 @@ function drawRewardCards(count, rarity = null) {
     const card = pool[Math.floor(run.rng() * pool.length)];
     if (used.has(card.id)) continue;
     used.add(card.id);
-    picks.push({ id: card.id, up: false });
+    picks.push(maybeAttuned(card));
   }
   return picks;
+}
+
+// Re-tuning at a dry landing or a cracked bell: upgrade the card and, if it
+// is not attuned yet, attune it to one of its other pitches.
+function retune(entry) {
+  entry.up = true;
+  if (!entry.attune) {
+    const options = attunementsFor(cardDef({ id: entry.id }));
+    entry.attune = options[Math.floor(run.rng() * options.length)];
+  }
+  return entry;
 }
 
 /* ---------------- reward / event / rest / shop ---------------- */
@@ -458,9 +479,8 @@ function applyEventEffect(effect) {
   if (effect.upgradeRandom) {
     const candidates = run.deck.filter((e) => !e.up);
     if (candidates.length) {
-      const pick = candidates[Math.floor(run.rng() * candidates.length)];
-      pick.up = true;
-      notes.push(`Upgraded ${cardDef(pick).name}.`);
+      const pick = retune(candidates[Math.floor(run.rng() * candidates.length)]);
+      notes.push(`Re-tuned ${cardDef(pick).name}.`);
     }
   }
   if (effect.removeStarter) {
@@ -486,8 +506,9 @@ function restHtml() {
         <h3>Rest by the candle</h3><p>Sleep with your boots on and your deck under your head.</p>
         <div class="price">Heal ${healAmount} HP (now ${run.hp}/${run.maxHp})</div></button>
       <button class="choice-card panel" data-rest="upgrade"><div class="ic">⬆</div>
-        <h3>Re-tune a chime</h3><p>File one card’s edge until it rings truer: +3 damage or block, forever.</p>
-        <div class="price">Upgrade a random card (${upgradeable} not yet tuned)</div></button>
+        <h3>Re-tune a chime</h3><p>File one card’s edge until it rings truer: upgraded (+3 damage or block)
+          and attuned to another pitch, forever.</p>
+        <div class="price">Upgrade + attune a random card (${upgradeable} not yet tuned)</div></button>
       <button class="choice-card panel" data-rest="leave"><div class="ic">➤</div>
         <h3>Keep descending</h3><p>Rest is a debt the flood collects later. Move.</p>
         <div class="price">Nothing happens</div></button>
@@ -603,8 +624,7 @@ function bindScreen() {
     } else if (action === 'upgrade') {
       const candidates = run.deck.filter((entry) => !entry.up);
       if (candidates.length) {
-        const pick = candidates[Math.floor(run.rng() * candidates.length)];
-        pick.up = true;
+        const pick = retune(candidates[Math.floor(run.rng() * candidates.length)]);
         toast(`Re-tuned: ${cardDef(pick).name}.`);
         sound.ring(cardDef(pick).pitch);
       }
@@ -678,7 +698,7 @@ function stagedRun() {
     'toll', 'toll', 'toll', 'brace', 'brace', 'brace', 'deep-note', 'rope-pull',
     'clapper-jab', 'cracked-peal', 'salt-lash', 'iron-tongue', 'listen',
     'echo-strike', 'still-water', 'resonant-frame', 'widows-toll', 'chain-rattle',
-  ].map((id, i) => ({ id, up: i === 6 }));
+  ].map((id, i) => ({ id, up: i === 6, ...(i === 10 ? { attune: 'high' } : {}) }));
   r.charms = ['brass-ear', 'dry-gloves', 'iron-clapper', 'salt-cake'];
   r.stats = { rooms: 7, keepersFelled: 11, cardsPlayed: 64, bestChain: 6, goldEarned: 210, damageDealt: 412, turns: 19 };
   // A cleared path down the first five floors, standing on floor 6's door.
@@ -702,7 +722,7 @@ function stageShot(n) {
     combat = startCombat(run, ['mother-of-ropes', 'silt-choirboy'], 5, 'elite');
     combat.turn = 4; combat.energy = 2; combat.block = 11; combat.str = 2;
     combat.hand = ['echo-strike', 'cracked-peal', 'brace', 'clapper-jab', 'deep-note']
-      .map((id) => ({ id, up: id === 'deep-note' }));
+      .map((id) => ({ id, up: id === 'deep-note', ...(id === 'brace' ? { attune: 'high' } : {}) }));
     combat.drawPile = run.deck.slice(0, 8);
     combat.discardPile = run.deck.slice(8, 13);
     combat.chain.links = 3; combat.chain.lastPitch = 'mid'; combat.chain.best = 6;
@@ -727,7 +747,7 @@ function stageShot(n) {
       title: 'The elite keeper sinks',
       sub: 'Choose a chime-card for your deck — mind its pitch, the peal needs a way up.',
       gains: ['◈ +68 gold', '♨ Candle Stub — Resting heals 12 more HP.'],
-      cards: [{ id: 'ninth-stroke', up: false }, { id: 'perfect-pitch', up: false }, { id: 'floodgate-slam', up: false }],
+      cards: [{ id: 'ninth-stroke', up: false }, { id: 'perfect-pitch', up: false, attune: 'low' }, { id: 'floodgate-slam', up: false }],
     };
     view = 'reward';
   } else if (n === 4) {

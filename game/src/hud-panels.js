@@ -6,8 +6,8 @@ import { CHARM_BY_ID } from './bell-charms.js';
 import { cardArt } from './tower-paint.js';
 
 export const SCOPE_LINE =
-  '<b>36</b> chime-cards · <b>14</b> drowned keepers · <b>9</b>-floor branching tower · '
-  + '<b>12</b> bell charms · <b>6</b> flooded events · <b>3</b> endings · peal-chain pitch combat';
+  '<b>288</b> chime-card forms (48 × upgrades × attunements) · <b>14</b> drowned keepers · '
+  + '<b>9</b>-floor branching tower · <b>12</b> bell charms · <b>6</b> flooded events · <b>3</b> endings · peal-chain combat';
 
 export function topbarHtml(run, floorLabel) {
   const hpPct = Math.max(0, Math.round((run.hp / run.maxHp) * 100));
@@ -16,7 +16,7 @@ export function topbarHtml(run, floorLabel) {
     return `<span class="charm" title="${c.name} — ${c.text}">${c.icon}</span>`;
   }).join('');
   return `
-    <div class="game-title">THE NINTH BELL<small>36 CHIME-CARDS · 9 FLOODED FLOORS · PEAL-CHAIN COMBAT</small></div>
+    <div class="game-title">THE NINTH BELL<small>288 CHIME-CARD FORMS · 9 FLOODED FLOORS · PEAL-CHAIN COMBAT</small></div>
     <div class="hud-chip"><span class="lbl">HP</span><span class="hpbar"><i style="width:${hpPct}%"></i></span><b>${run.hp}/${run.maxHp}</b></div>
     <div class="hud-chip"><span class="lbl">Gold</span><b>◈ ${run.gold}</b></div>
     <div class="hud-chip"><span class="lbl">Deck</span><b>${run.deck.length} cards</b></div>

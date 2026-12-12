@@ -47,7 +47,7 @@ body {
   position: absolute; left: 0; right: 0; bottom: 0; height: 30px; z-index: 30;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   background: rgba(3,16,14,.92); border-top: 1px solid rgba(216,164,65,.35);
-  font-size: 13.5px; letter-spacing: 1.2px; color: #cfe3d3; white-space: nowrap;
+  font-size: 12.5px; letter-spacing: .8px; color: #cfe3d3; white-space: nowrap;
 }
 #scope-footer b { color: #f4cf7d; font-weight: 600; }
 

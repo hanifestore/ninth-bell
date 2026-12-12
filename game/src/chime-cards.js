@@ -1,9 +1,14 @@
-// The 36 chime-cards of the Ninth Bell. Every card rings at a pitch — low,
+// The 48 chime-cards of the Ninth Bell. Every card rings at a pitch — low,
 // mid or high — and the peal chain (peal-chain.js) rewards playing them in
-// rising order. Effects are plain data; combat-turn.js interprets them.
+// rising order. Each card also exists in an upgraded printing (+) and can be
+// attuned to either of the other two pitches (a re-tuned bell rings at its
+// new pitch and hits or braces for +2), so the deckbuilder holds
+// 48 × 2 × 3 = 288 distinct chime-card forms. Effects are plain data;
+// combat-turn.js interprets them.
 
 export const PITCH_ORDER = { low: 0, mid: 1, high: 2 };
 export const PITCH_LABEL = { low: 'LOW', mid: 'MID', high: 'HIGH' };
+export const PITCHES = ['low', 'mid', 'high'];
 
 export const CARDS = [
   // ---- starter chimes -----------------------------------------------------
@@ -85,6 +90,32 @@ export const CARDS = [
     maxEnergy: 1, text: '<b>Rite:</b> gain <b>1 Energy</b> every turn.' },
   { id: 'tollkeepers-oath', name: "Tollkeeper's Oath", cost: 1, pitch: 'high', type: 'rite', rarity: 'rare',
     healOnKill: 4, text: '<b>Rite:</b> heal <b>4</b> HP whenever a keeper falls.' },
+
+  // ---- second casting (the flooded foundry's later bells) ------------------
+  { id: 'rope-burn', name: 'Rope Burn', cost: 1, pitch: 'mid', type: 'strike', rarity: 'common',
+    dmg: 6, nextAtk: 2, text: 'Deal <b>6</b> damage. Your next strike deals <b>+2</b>.' },
+  { id: 'silt-splash', name: 'Silt Splash', cost: 1, pitch: 'low', type: 'chime', rarity: 'common',
+    weak: 1, vuln: 1, text: 'Apply <b>1 Weak</b> and <b>1 Cracked</b>.' },
+  { id: 'choir-step', name: 'Choir Step', cost: 0, pitch: 'high', type: 'chime', rarity: 'common',
+    draw: 1, block: 1, text: 'Draw <b>1</b> card. Gain <b>1</b> Block.' },
+  { id: 'bronze-knuckle', name: 'Bronze Knuckle', cost: 1, pitch: 'mid', type: 'strike', rarity: 'common',
+    dmg: 8, selfWeak: 1, text: 'Deal <b>8</b> damage. Gain <b>1 Weak</b>.' },
+  { id: 'flood-choir', name: 'Flood Choir', cost: 2, pitch: 'high', type: 'strike', rarity: 'uncommon',
+    dmg: 4, hits: 2, all: true, text: 'Deal <b>4</b> damage <b>twice</b> to <b>ALL</b> keepers.' },
+  { id: 'tide-ledger', name: 'Tide Ledger', cost: 1, pitch: 'low', type: 'chime', rarity: 'uncommon',
+    draw: 2, exhaust: true, text: 'Draw <b>2</b> cards. <b>Exhaust</b>.' },
+  { id: 'keel-haul', name: 'Keel-Haul', cost: 2, pitch: 'mid', type: 'strike', rarity: 'uncommon',
+    dmg: 11, poison: 4, text: 'Deal <b>11</b> damage. Apply <b>4 Brine</b>.' },
+  { id: 'dry-throat', name: 'Dry Throat', cost: 1, pitch: 'high', type: 'brace', rarity: 'uncommon',
+    block: 7, cleanse: true, text: 'Gain <b>7</b> Block. Remove your Weak and Brine.' },
+  { id: 'ninth-echo', name: 'Ninth Echo', cost: 2, pitch: 'high', type: 'strike', rarity: 'rare',
+    dmg: 7, echo: 5, text: 'Deal <b>7</b> damage, <b>+5</b> per peal-chain link.' },
+  { id: 'bell-founder', name: 'Bell Founder', cost: 2, pitch: 'low', type: 'rite', rarity: 'rare',
+    str: 1, blockPerTurn: 2, text: '<b>Rite:</b> gain <b>1 Fervor</b> and <b>2</b> Block at each turn start.' },
+  { id: 'undertow-choir', name: 'Undertow Choir', cost: 2, pitch: 'mid', type: 'chime', rarity: 'rare',
+    energy: 2, draw: 2, exhaust: true, text: 'Gain <b>2 Energy</b>. Draw <b>2</b> cards. <b>Exhaust</b>.' },
+  { id: 'first-peal', name: 'First Peal', cost: 2, pitch: 'high', type: 'rite', rarity: 'rare',
+    chainBonus: 1, str: 1, text: '<b>Rite:</b> gain <b>1 Fervor</b>; each peal-chain link grants <b>+1</b> more.' },
 ];
 
 export const CARD_BY_ID = Object.fromEntries(CARDS.map((c) => [c.id, c]));
@@ -94,17 +125,41 @@ export const STARTER_DECK = [
 ];
 export const REWARD_POOL = CARDS.filter((c) => c.rarity !== 'starter');
 
-// A deck entry is { id, up } — the upgraded printing of a card.
+// The two pitches a card can be attuned to (never its own).
+export function attunementsFor(base) {
+  return PITCHES.filter((p) => p !== base.pitch);
+}
+
+// 48 cards × plain/upgraded × unattuned/two attunements.
+export const CARD_FORM_COUNT = CARDS.length * 2 * 3;
+
+// A deck entry is { id, up, attune } — the upgraded printing of a card,
+// optionally attuned to another pitch. An attuned card rings at its new
+// pitch (so it extends or breaks the peal chain from there) and its damage
+// or block is +2: the re-tuned bell is heavier than the foundry cast it.
 export function cardDef(entry) {
   const base = CARD_BY_ID[entry.id];
-  if (!entry.up) return base;
-  const up = { ...base, name: `${base.name}+`, upgraded: true };
-  if (up.dmg) up.dmg += 3;
-  if (up.block) up.block += 3;
-  if (up.heal) up.heal += 3;
-  if (up.draw && up.cost >= 2) up.draw += 1;
-  up.text = upgradeText(base);
-  return up;
+  let def = base;
+  if (entry.up) {
+    def = { ...base, name: `${base.name}+`, upgraded: true };
+    if (def.dmg) def.dmg += 3;
+    if (def.block) def.block += 3;
+    if (def.heal) def.heal += 3;
+    if (def.draw && def.cost >= 2) def.draw += 1;
+    def.text = upgradeText(base);
+  }
+  if (entry.attune && entry.attune !== base.pitch) {
+    def = {
+      ...def,
+      pitch: entry.attune,
+      attuned: entry.attune,
+      name: `${def.name} · ${PITCH_LABEL[entry.attune]}`,
+    };
+    if (def.dmg) def.dmg += 2;
+    if (def.block) def.block += 2;
+    def.text += ` <i>Attuned ${PITCH_LABEL[entry.attune]}${def.dmg || def.block ? ', +2' : ''}.</i>`;
+  }
+  return def;
 }
 
 function upgradeText(base) {
@@ -117,6 +172,6 @@ function upgradeText(base) {
 
 export function pitchCounts(deck) {
   const counts = { low: 0, mid: 0, high: 0 };
-  for (const entry of deck) counts[CARD_BY_ID[entry.id].pitch] += 1;
+  for (const entry of deck) counts[cardDef(entry).pitch] += 1;
   return counts;
 }
