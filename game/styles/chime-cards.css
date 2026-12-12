@@ -1,0 +1,78 @@
+/* Chime-cards: parchment faces, bronze frames, pitch pips.
+   Pitch colours: low = violet, mid = verdigris, high = candle gold. */
+.hand {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  display: flex; gap: 14px; z-index: 13; align-items: flex-end;
+}
+.card {
+  position: relative; width: 150px; height: 216px; border-radius: 13px; cursor: pointer;
+  flex: none; overflow: hidden;
+  font-family: inherit; text-align: left; color: #2c1f08; padding: 0;
+  background: linear-gradient(168deg, #f6e8c4 0%, #ecd9a8 58%, #dfc384 100%);
+  border: 2px solid #8a6414;
+  box-shadow: 0 12px 26px rgba(0,0,0,.6), inset 0 0 0 3px rgba(255,248,224,.65), inset 0 0 0 5px rgba(138,100,20,.5);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.card:hover, .card.focused { transform: translateY(-26px) scale(1.05); z-index: 20;
+  box-shadow: 0 26px 44px rgba(0,0,0,.65), 0 0 0 2px rgba(247,217,140,.9), inset 0 0 0 3px rgba(255,248,224,.65); }
+.card.selected { transform: translateY(-38px) scale(1.07); z-index: 21;
+  box-shadow: 0 30px 50px rgba(0,0,0,.7), 0 0 0 3px #f7d98c, 0 0 30px rgba(247,217,140,.8); }
+.card.unplayable { filter: saturate(.35) brightness(.72); }
+.card.unplayable:hover { transform: translateY(-8px); }
+.card .cost {
+  position: absolute; top: -11px; left: -11px; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 21px; font-weight: 800; color: #fff7dd;
+  background: radial-gradient(circle at 35% 28%, #4d8f7d, #14532d 78%);
+  border: 2.5px solid #d8a441; box-shadow: 0 5px 12px rgba(0,0,0,.55); z-index: 3;
+  font-variant-numeric: tabular-nums;
+}
+.card.unplayable .cost { background: radial-gradient(circle at 35% 28%, #8a8a8a, #3d3d3d 78%); }
+.card .pitch-tag {
+  position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 800; letter-spacing: 1.4px; padding: 2.5px 8px; border-radius: 999px; color: #fff;
+}
+.card .pitch-tag.low { background: #6b3f96; }
+.card .pitch-tag.mid { background: #1f6f5c; }
+.card .pitch-tag.high { background: #b07d10; }
+.card > span { display: block; }
+.card .art { height: 78px; margin: 25px 10px 0; border-radius: 8px; overflow: hidden;
+  border: 1.5px solid rgba(110,77,12,.65); }
+.card .art svg { width: 100%; height: 100%; display: block; }
+.card .cname { font-size: 17.5px; font-weight: 800; text-align: center; margin: 7px 6px 0; line-height: 1.12; color: #33240a; }
+.card .ctype { text-align: center; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: #7c5a14; margin-top: 2px; }
+.card .ctext { font-size: 13.5px; line-height: 1.34; text-align: center; margin: 6px 11px 0; color: #453311; }
+.card .ctext b { color: #8a2f1d; }
+.card .hotkey {
+  position: absolute; bottom: 7px; right: 9px; font-size: 11px; font-weight: 700;
+  color: #7c5a14; border: 1px solid rgba(124,90,20,.6); border-radius: 4px; padding: 0 5px;
+  background: rgba(255,248,224,.7);
+}
+.card .chain-next {
+  position: absolute; bottom: 7px; left: 9px; font-size: 11px; font-weight: 800; color: #1f6f5c;
+}
+/* reward-size cards */
+.card.big { width: 224px; height: 330px; }
+.card.big .art { height: 138px; margin-top: 36px; }
+.card.big .cname { font-size: 23px; margin-top: 10px; }
+.card.big .ctext { font-size: 16.5px; margin: 9px 15px 0; }
+.card.big .cost { width: 52px; height: 52px; font-size: 26px; top: -14px; left: -14px; }
+.card.big:hover { transform: translateY(-10px) scale(1.03); }
+.rarity-gem {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 13px; height: 13px;
+  transform: translateX(-50%) rotate(45deg); border: 1.5px solid rgba(60,40,4,.7);
+}
+.rarity-gem.common { background: #b9c4bb; }
+.rarity-gem.uncommon { background: #57b7d8; }
+.rarity-gem.rare { background: #f4cf7d; box-shadow: 0 0 9px rgba(244,207,125,.9); }
+/* deck list overlay */
+.deck-overlay {
+  position: absolute; inset: 66px 120px 46px; z-index: 40; padding: 20px 26px; overflow: hidden;
+}
+.deck-overlay h3 { font-size: 22px; color: #ffe9ad; margin-bottom: 4px; }
+.deck-overlay .sub { font-size: 14px; color: #9fc6ba; margin-bottom: 14px; }
+.deck-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px 22px; }
+.deck-row { display: flex; gap: 8px; align-items: baseline; font-size: 15px; color: #e8dcbb;
+  border-bottom: 1px dotted rgba(216,164,65,.3); padding-bottom: 3px; }
+.deck-row .n { margin-left: auto; color: #f4cf7d; font-weight: 700; }
+.deck-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; align-self: center; }
+.deck-row .dot.low { background: #9a6fc4; } .deck-row .dot.mid { background: #3fae8f; } .deck-row .dot.high { background: #e9bd55; }
